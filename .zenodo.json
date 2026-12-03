@@ -1,0 +1,23 @@
+{
+  "title": "Complete Reduction and Separation Characterization Between the NOY and CPS Adversarial Bloom Filter Models (ARXC-30061)",
+  "description": "Complete resolution of Open Problem 10 (prob:cps-naor-unification) from Hayder Tirmazi ('Adversarially Robust Bloom Filters: Privacy, Reductions, and Open Problems', arXiv:2501.15751v4, TCC 2025) on static Bloom filters: establishes BP-test resilience => Exact Binomial-Tail CPS via backward dynamic programming and stopping-time telescoping, AB-test resilience => CPS expectation, AB-test !=> CPS, Exact Binomial-Tail CPS + AB-test !=> BP-test, and Threshold CPS !=> AB-test (win probability 1). Formalized end-to-end in pure Lean 4 (v4.36.0) core (660 kernel declarations, zero external imports) and verified over exact rationals in Python.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "sntntHb",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "Bloom filters",
+    "adversarial robustness",
+    "Naor-Oved-Yogev model",
+    "Bet-or-Pass test",
+    "Always-Bet test",
+    "Clayton-Patton-Shrimpton model",
+    "binomial tail bounds",
+    "Lean 4"
+  ],
+  "notes": "Standalone Lean 4 (v4.36.0) core formalization (zero external imports) and exact-rational verification for ARXC-30061."
+}

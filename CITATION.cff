@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or proof, please cite it as below."
+title: "Complete Reduction and Separation Characterization Between the NOY and CPS Adversarial Bloom Filter Models (ARXC-30061)"
+type: software
+authors:
+  - alias: sntntHb
+    name-particle: ""
+    family-names: sntntHb
+version: 1.0.0
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/sntntHb/bloom-noy-cps-lean4"
+url: "https://github.com/sntntHb/bloom-noy-cps-lean4"
+keywords:
+  - Bloom filters
+  - adversarial robustness
+  - NOY model
+  - CPS model
+  - Lean 4

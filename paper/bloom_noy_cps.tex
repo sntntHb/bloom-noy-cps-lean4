@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Complete Reduction and Separation Map Between the NOY and CPS Adversarial Bloom Filter Models}
+\author{sntntHb}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve Open Problem~\texttt{prob:cps-naor-unification} from Tirmazi (\emph{Adversarially Robust Bloom Filters: Privacy, Reductions, and Open Problems}, \texttt{arXiv:2501.15751v4}, TCC 2025) by giving the complete map of provable reductions and tight separations between the Naor--Oved--Yogev (NOY) game-based notions (AB-test and BP-test) and the Clayton--Patton--Shrimpton (CPS) adversarial model on static Bloom filters:
+(1)~NOY $(n, q-1, \varepsilon, \gamma)$-BP-test resilience implies exact binomial-tail CPS resilience, $\Pr[\mathrm{CPSTest}_{q,\tau}=1] \le \Pr[\mathrm{Bin}(q,\varepsilon)\ge\tau] + q\varepsilon(1-\varepsilon)\gamma$, for all $q,\tau\ge 1$ via backward-DP stopping-time telescoping;
+(2)~$(n, q-1, \delta)$-AB-test resilience implies $\mathbb{E}[F] \le q\delta$, whereas saturation $\mathcal{B}_{\mathrm{sat}}$ separates AB-test from CPS (extending~\cite{NO2022});
+(3)~correlated-pair construction $\mathcal{B}_{\mathrm{pair}}$ achieves exact adaptive stochastic dominance $F \preceq \mathrm{Bin}(q,\varepsilon)$ over all adaptive query trees AND $(n,t,\varepsilon)$-AB-test resilience while breaking $(n,1,\varepsilon)$-BP-test with profit $>0$;
+(4)~secret-leakage construction $\mathcal{B}_{\mathrm{leak}}$ separates threshold CPS ($F \le (k+1) + F_{\mathrm{base}}$) from AB-test with win probability $1$ (complementing~\cite{unbowedgod2026}, which separated exact $\mathrm{Bin}(q,\varepsilon)$ CPS count thresholds from AB-test via a one-probe $\varepsilon + \varepsilon^2$ bound).
+All four theorems and concrete universe instantiations are formally proved in pure Lean~4 (\texttt{v4.36.0}, 3,859 lines, 660 kernel declarations, zero external imports) and verified over exact rationals in Python.
+\end{abstract}
+
+\section{Problem Context and Prior Work}
+
+Let $\mathcal{B} = (\mathsf{Setup}, \mathsf{Query})$ be a static Bloom filter over universe $\mathcal{U}$ with set size $n = |S|$ and soundness parameter $\varepsilon = a/d \in (0,1)$, deterministic $\mathsf{Query}(M, x)$ given $M = \mathsf{Setup}(S, c)$ over finite coin space $c \in \{0,\dots,N-1\}$.
+Open Problem~\texttt{prob:cps-naor-unification} in~\cite{Tirmazi2025} asks: \emph{Are there any provable connections between the NOY model and the CPS model?}
+
+Naor and Yogev~\cite{NY2015} and Naor and Oved~\cite{NO2022} formalized AB-test (Always-Bet) and BP-test (Bet-or-Pass) resilience; \cite[Thm.~4.8]{NO2022} separated AB-test from count thresholds, and Lotan and Naor~\cite{LN2025} separated monotone-test from BP-test. Clayton, Patton, and Shrimpton~\cite{CPS2019} defined the distinct-false-positive threshold test $\mathrm{CPSTest}_{q,\tau}$ ($F \ge \tau$ within $q$ distinct non-member queries). Concurrently, \cite{unbowedgod2026} separated exact $\mathrm{Bin}(q,\varepsilon)$-tail CPS from AB-test by one probe ($\varepsilon + \varepsilon^2$), leaving open BP-test $\implies$ Exact Binomial-Tail CPS and Exact Binomial-Tail CPS + AB-test $\not\implies$ BP-test. We establish the full characterization below.
+
+\section{Main Theorems}
+
+\begin{theorem}[BP-Test $\implies$ Exact Binomial-Tail CPS]\label{thm:bp-cps}
+If a static Bloom filter $\mathcal{B}$ is $(n, q-1, \varepsilon, \gamma)$-BP-test resilient, then for every adaptive $q$-query CPS adversary $\mathcal{A}$ (making $m \le q$ distinct non-member queries $z_1,\dots,z_m$ and arbitrary repeated/member queries) and every $\tau \ge 1$,
+\[
+\Pr_c\!\left[\sum_{i=1}^m Y_i \ge \tau\right] \le \Pr[\mathrm{Bin}(q,\varepsilon) \ge \tau] + q\varepsilon(1-\varepsilon)\gamma.
+\]
+\end{theorem}
+\begin{proof}
+Define the backward DP potential $\Phi(i,s) = \Pr[s + \mathrm{Bin}(q-i,\varepsilon) \ge \tau]$ for $0 \le i \le q$, $s \ge 0$, and step gradient $\Delta(i,s) = \Phi(i,s+1) - \Phi(i,s) \in [0,1]$. Then $\Phi(0,0) = \Pr[\mathrm{Bin}(q,\varepsilon)\ge\tau]$, $\mathbf{1}[S_m \ge \tau] \le \Phi(m,S_m)$ (with zero overshoot at early stopping $m < q$), and $\Phi(i,s+y)-\Phi(i-1,s) = \Delta(i,s)(y-\varepsilon)$ for $y\in\{0,1\}$. Telescoping yields
+\[
+\mathbf{1}[S_m \ge \tau] - \Phi(0,0) \le \sum_{i=1}^m \Delta(i, S_{i-1})(Y_i - \varepsilon).
+\]
+Sampling $i^* \xleftarrow{\$} \{1,\dots,q\}$, simulating $\mathcal{A}$ with query caching until its $i^*$-th distinct non-member query $z_{i^*}$ (or padding with a fresh unqueried non-member and $\beta = \mathsf{false}$ if $m < i^*$), and betting with probability $\Delta(i^*, S_{i^*-1})$ gives a valid $(q-1)$-query BP-test adversary whose normalized expected profit satisfies $\mathbb{E}[\mathsf{Profit}] \ge \frac{\Pr[S_m\ge\tau] - \Pr[\mathrm{Bin}(q,\varepsilon)\ge\tau]}{q\varepsilon(1-\varepsilon)}$. Bounding the LHS by $\gamma$ proves the claim.
+\end{proof}
+
+\begin{proposition}[AB-Test $\implies$ CPS Expectation]\label{prop:ab-exp}
+$(n, q-1, \delta)$-AB-test resilience implies $\mathbb{E}[F] \le q\delta$ and hence $\Pr[F \ge \tau] \le q\delta/\tau$ for every $q$-query CPS adversary.
+\end{proposition}
+
+\begin{theorem}[AB-Test $\not\implies$ CPS]\label{thm:ab-cps}
+Given $(n, \varepsilon/2)$-AB-test resilient $\mathcal{B}_{\mathrm{base}}$ with soundness $\varepsilon/2$, let $\mathcal{B}_{\mathrm{sat}}$ return $\mathsf{true}$ globally with probability $\varepsilon/2$ and run $\mathcal{B}_{\mathrm{base}}$ with probability $1-\varepsilon/2$. Then $\mathcal{B}_{\mathrm{sat}}$ is $\varepsilon$-sound and $(n,t,\varepsilon)$-AB-test resilient for all $t$, yet fails $\mathrm{CPSTest}_{q,\tau}$ with probability $\ge \varepsilon/2$ for all $q \ge \tau \ge 2$.
+\end{theorem}
+
+\begin{theorem}[Exact Binomial-Tail CPS + AB-Test $\not\implies$ BP-Test]\label{thm:cps-ab-bp}
+Fix $\varepsilon = a/d \in (0,1)$, designate two non-members $(x_0, x_1) \in (\mathcal{U}\setminus S)^2$, sample $(Y_0, Y_1) \in \{0,1\}^2$ independently of $\mathcal{B}_{\mathrm{base}}$ with $\Pr[(1,1)] = \varepsilon^2$, $\Pr[(1,0)] = 0$, $\Pr[(0,1)] = \varepsilon-\varepsilon^2$, $\Pr[(0,0)] = 1-\varepsilon$, and answer queries at $x_0, x_1$ with $Y_0, Y_1$ and elsewhere with $\mathcal{B}_{\mathrm{base}}$. Then:
+(1)~$\mathcal{B}_{\mathrm{pair}}$ is complete and $\varepsilon$-sound;
+(2)~the 1-query BP-adversary querying $x_0$ and outputting $(\beta = Y_0, x^* = x_1)$ achieves normalized profit $\varepsilon > 0$;
+(3)~against \textbf{every} adaptive $q$-query CPS strategy and \textbf{every} $q,\tau \ge 1$ (for $\mathcal{B}_{\mathrm{base}}$ with independent $\mathrm{Ber}(\varepsilon)$), $\Pr[\mathrm{CPSTest}_{q,\tau}=1] \le \Pr[\mathrm{Bin}(q,\varepsilon) \ge \tau]$, proved via five exact backward-DP recurrences verifying $\Pr[Y_1=1 \mid Y_0=0] = \frac{\varepsilon}{1+\varepsilon} < \varepsilon$ and coupling $Y_0$ with $(Y_0,Y_1)$;
+(4)~for any $t$-query AB-adversary, $\Pr[\mathrm{ABTest}] \le \varepsilon + \varepsilon_{\mathrm{base}}$ (so choosing $\varepsilon_{\mathrm{pair}} = \varepsilon_{\mathrm{base}} = \varepsilon/2$ simultaneously yields $\varepsilon$-AB-test resilience, exact $\mathrm{Bin}(q,\varepsilon)$ CPS dominance, and a positive BP-test break).
+\end{theorem}
+
+\begin{theorem}[Threshold CPS $\not\implies$ AB-Test]\label{thm:thresh-ab}
+For target $\varepsilon = a/d \in (0,1)$ and $2^k, 2B \ge d/a$ over disjoint regions $Z$ ($kB$ points) and $T$ ($2^k$ points) outside $S$, $\mathcal{B}_{\mathrm{leak}}$ answers $z_{j,s} \in Z$ by $\mathbf{1}[s=s^* \wedge \mathrm{bit}_j(r)=1]$ and $t_y \in T$ by $\mathbf{1}[y=r]$. Then $\mathcal{B}_{\mathrm{leak}}$ is complete and $\varepsilon$-sound, fails AB-test with win probability $1$ in $kB$ adaptive queries, and adds at most $k+1$ false positives over $\mathcal{B}_{\mathrm{base}}$: $\Pr[\mathrm{CPSTest}_{q,\tau}^{\mathcal{B}_{\mathrm{leak}}}=1] \le \sup_{\mathcal{A}'} \Pr[\mathrm{CPSTest}_{q,\tau-(k+1)}^{\mathcal{B}_{\mathrm{base}}}=1]$.
+\end{theorem}
+
+\section{Formal Verification}
+
+\texttt{BloomFilters.lean} (3,859 lines, zero imports, 161 top-level declarations, 660 kernel declarations, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) formalizes all four theorems, Proposition~2a, and explicit \texttt{Nat} witness constructions (\texttt{natFreshOracle}, \texttt{natPairOf\_valid}, \texttt{natLeakLayout\_valid}). The companion pure-stdlib verifier \texttt{verify\_all.py} checks exact rational DP recurrences, tightness, and all four constructions across finite parameters with exit code~0.
+
+\begin{thebibliography}{9}
+\bibitem{CPS2019} D.~Clayton, C.~Patton, and T.~Shrimpton, \emph{Probabilistic data structures in adversarial environments}, CCS 2019, IACR ePrint 2019/1221.
+\bibitem{LN2025} C.~Lotan and M.~Naor, \emph{Adversarially robust Bloom filters: monotonicity and betting}, IACR Comm.\ Cryptol.\ \textbf{2} (2025), 24, DOI 10.62056/A3TXOM2HD.
+\bibitem{NO2022} M.~Naor and N.~Oved, \emph{Bet-or-Pass: adversarially robust Bloom filters}, TCC 2022, IACR ePrint 2022/1292.
+\bibitem{NY2015} M.~Naor and E.~Yogev, \emph{Bloom filters in adversarial environments}, CRYPTO 2015 / J.\ Cryptology 2019.
+\bibitem{Tirmazi2025} H.~Tirmazi, \emph{Adversarially robust Bloom filters: privacy, reductions, and open problems}, TCC 2025, \texttt{arXiv:2501.15751v4}.
+\bibitem{unbowedgod2026} unbowedgod, \emph{Sharp separation between CPS count and Always-Bet Bloom filter security}, unsolved-science PR~\#1325 (ARXC-30061), 2026.
+\end{thebibliography}
+
+\end{document}
