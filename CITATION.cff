@@ -8,6 +8,14 @@ authors:
     family-names: sntntHb
 version: 1.0.0
 date-released: 2026-12-03
+doi: 10.5281/zenodo.24770661
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24770661
+    description: Zenodo Concept DOI (all versions)
+  - type: doi
+    value: 10.5281/zenodo.24770662
+    description: Zenodo Version DOI (v1.0.0)
 license: MIT
 repository-code: "https://github.com/sntntHb/bloom-noy-cps-lean4"
 url: "https://github.com/sntntHb/bloom-noy-cps-lean4"

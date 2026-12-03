@@ -2,6 +2,9 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770661.svg)](https://doi.org/10.5281/zenodo.24770661)
+[![Version DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770662.svg)](https://doi.org/10.5281/zenodo.24770662)
+[![unsolved-science PR #4129](https://img.shields.io/badge/unsolved--science-PR%20%234129-purple.svg)](https://github.com/Okidoki9903/unsolved-science/pull/4129)
 
 This repository resolves Open Problem `prob:cps-naor-unification` from Hayder Tirmazi (*Adversarially Robust Bloom Filters: Privacy, Reductions, and Open Problems*, [arXiv:2501.15751v4](https://arxiv.org/abs/2501.15751v4), TCC 2025) on static Bloom filters by establishing the complete directional map of reductions and separations between the **Naor–Oved–Yogev (NOY)** model (AB-test and BP-test) and the **Clayton–Patton–Shrimpton (CPS)** model (`CPSTest`), formalized in pure Lean 4 (`v4.36.0`) core and verified over exact rationals in Python.
 
